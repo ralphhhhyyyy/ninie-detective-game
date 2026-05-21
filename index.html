@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Whispering Silhouette | Detective Mystery Game</title>
+  <meta name="description" content="A minimalistic, highly interactive noir detective puzzle game. Follow clues, interrogate suspects, and link evidence on the canvas board.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Ambient Light Effects -->
+  <div class="ambient-bg">
+    <div class="ambient-light light-1"></div>
+    <div class="ambient-light light-2"></div>
+  </div>
+  <div class="particles" id="particles-container"></div>
+  <div class="scanlines"></div>
+
+  <!-- Main Game Container -->
+  <div class="app-container">
+    
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="logo-container">
+        <h1 class="logo-title" id="logo-title-id">THE WHISPERING<br>SILHOUETTE</h1>
+        <div class="logo-subtitle">Case Files Desk</div>
+      </div>
+
+      <nav class="nav-menu">
+        <div class="nav-item">
+          <button class="nav-link active" id="nav-btn-case" onclick="switchTab('case-files')">
+            <svg viewBox="0 0 24 24"><path d="M19,19H5V5H19M19,3H5A2,2 0 0,0 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V5A2,2 0 0,0 19,3M13.96,12.29L11.21,15.54L9.21,13.29L6.5,16.5H17.5M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2Z"/></svg>
+            Case Files
+          </button>
+        </div>
+        <div class="nav-item">
+          <button class="nav-link" id="nav-btn-interrogate" onclick="switchTab('interrogation')">
+            <svg viewBox="0 0 24 24"><path d="M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M12,4A2,2 0 0,1 14,6A2,2 0 0,1 12,8A2,2 0 0,1 10,6A2,2 0 0,1 12,4M12,18c-2.76,0-5-2.24-5-5h2c0,1.66,1.34,3,3,3s3-1.34,3-3h2c0,2.76-2.24,5-5,5z"/></svg>
+            Interrogation
+          </button>
+        </div>
+        <div class="nav-item">
+          <button class="nav-link" id="nav-btn-board" onclick="switchTab('evidence-board')">
+            <svg viewBox="0 0 24 24"><path d="M19,3H5C3.89,3 3,3.89 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V5C21,3.89 20.1,3 19,3M19,19H5V5H19V19M16.5,16.25c0.88,0 1.6,-0.72 1.6,-1.6v-2.15c0.88,0 1.6,-0.72 1.6,-1.6c0-0.88-0.72-1.6-1.6-1.6V7.25c0-0.88-0.72-1.6-1.6-1.6c-0.88,0-1.6,0.72-1.6,1.6v2.15c-0.88,0-1.6,0.72-1.6,1.6c0,0.88,0.72,1.6,1.6,1.6v2.15c0,0.88,0.72,1.6,1.6,1.6M12,16.25c0.88,0 1.6,-0.72 1.6,-1.6v-2.15c0.88,0 1.6,-0.72 1.6,-1.6c0-0.88-0.72-1.6-1.6-1.6V7.25c0-0.88-0.72-1.6-1.6-1.6c-0.88,0-1.6,0.72-1.6,1.6v2.15c-0.88,0-1.6,0.72-1.6,1.6c0,0.88,0.72,1.6,1.6,1.6v2.15c0,0.88,0.72,1.6,1.6,1.6z"/></svg>
+            Evidence Board
+          </button>
+        </div>
+        <div class="nav-item">
+          <button class="nav-link" id="nav-btn-accuse" onclick="switchTab('accuse-killer')">
+            <svg viewBox="0 0 24 24"><path d="M12,2C15.89,2 19.13,4.59 20.19,8H22V10H20.95C20.97,10.66 21,11.32 21,12C21,12.68 20.97,13.34 20.95,14H22V16H20.19C19.13,19.41 15.89,22 12,22C8.11,22 4.87,19.41 3.81,16H2V14H3.05C3.03,13.34 3,12.68 3,12C3,11.32 3.03,10.66 3.05,10H2V8H3.81C4.87,4.59 8.11,2 12,2M12,4C8.47,4 5.56,6.58 4.96,10H7V12H4.91C4.96,12.67 5,13.33 5.09,14H8V16H5.7C6.67,18.42 9.11,20 12,20C14.89,20 17.33,18.42 18.3,16H16V14H18.91C19,13.33 19.04,12.67 19.09,12H17V10H19.04C18.44,6.58 15.53,4 12,4M12,8A4,4 0 0,1 16,12A4,4 0 0,1 12,16A4,4 0 0,1 8,12A4,4 0 0,1 12,8M12,10A2,2 0 0,0 10,12A2,2 0 0,0 12,14A2,2 0 0,0 14,12A2,2 0 0,0 12,10Z"/></svg>
+            Accuse
+          </button>
+        </div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="footer-btn" id="audio-toggle-btn" onclick="toggleMute()">
+          <svg viewBox="0 0 24 24" style="width:14px;height:14px;"><path d="M14,3.23V5.29C16.89,6.15 19,8.83 19,12C19,15.17 16.89,17.85 14,18.71V20.77C18,19.86 21,16.28 21,12C21,7.72 18,4.14 14,3.23M16.5,12C16.5,10.23 15.5,8.71 14,7.97V16C15.5,15.29 16.5,13.77 16.5,12M3,9V15H7L12,20V4L7,9H3Z"/></svg>
+          <span id="audio-btn-text">Audio Off</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Panel -->
+    <main class="main-content">
+      
+      <!-- Top Utility Bar -->
+      <div class="top-bar">
+        <div class="bar-title" id="active-tab-title">CASE OVERVIEW</div>
+        <div class="bar-subtitle" id="case-code-indicator">CASE FILE: #2026-sterling</div>
+      </div>
+
+      <!-- ====================================================================
+           TAB 1: CASE FILES
+           ==================================================================== -->
+      <section class="tab-pane active" id="pane-case-files">
+        <div class="case-container">
+          <!-- Left: General Overview -->
+          <div class="case-card">
+            <h2 class="card-title">Police Briefing</h2>
+            <p class="lead-text" id="case-overview-text"></p>
+            <div class="meta-grid">
+              <div class="meta-item">
+                <div class="meta-label">Victim</div>
+                <div class="meta-val" id="meta-victim-name">Julian Sterling</div>
+              </div>
+              <div class="meta-item">
+                <div class="meta-label">Est. Time of Death</div>
+                <div class="meta-val">10:00 PM - 10:45 PM</div>
+              </div>
+              <div class="meta-item">
+                <div class="meta-label">Cause of Death</div>
+                <div class="meta-val">Digitalis Poisoning</div>
+              </div>
+              <div class="meta-item">
+                <div class="meta-label">Location</div>
+                <div class="meta-val">Sterling Manor Study</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Dossiers, Timeline & Clues mini-tabs -->
+          <div class="dossier-card">
+            <div class="tab-nav-mini">
+              <button class="tab-btn-mini active" id="mini-tab-btn-suspects" onclick="switchMiniTab('suspects')">Suspects</button>
+              <button class="tab-btn-mini" id="mini-tab-btn-timeline" onclick="switchMiniTab('timeline')">Timeline</button>
+              <button class="tab-btn-mini" id="mini-tab-btn-clues" onclick="switchMiniTab('clues')">Clues</button>
+            </div>
+            
+            <div class="dossier-content-wrapper">
+              <!-- Mini Tab: Suspects -->
+              <div class="dossier-tab-pane active" id="mini-pane-suspects">
+                <!-- Will be dynamically populated -->
+              </div>
+
+              <!-- Mini Tab: Timeline -->
+              <div class="dossier-tab-pane" id="mini-pane-timeline">
+                <div class="timeline-list">
+                  <div class="timeline-item">
+                    <div class="timeline-time">8:00 PM</div>
+                    <div class="timeline-event">Dinner is served. Julian, Evelyn, Marcus, and Dr. Finch eat in the main dining hall. Alistair serves the party. Dr. Finch leaves her bag in the hallway near the cloakroom.</div>
+                  </div>
+                  <div class="timeline-item">
+                    <div class="timeline-time">8:30 PM</div>
+                    <div class="timeline-event">Marcus Thorne excuses himself from the dinner table for ten minutes to take an 'urgent' call in the main corridor.</div>
+                  </div>
+                  <div class="timeline-item">
+                    <div class="timeline-time">9:00 PM</div>
+                    <div class="timeline-event">Dinner concludes. Julian retires immediately to the East Wing. Evelyn leaves the mansion, slamming the front door.</div>
+                  </div>
+                  <div class="timeline-item">
+                    <div class="timeline-time">9:22 PM</div>
+                    <div class="timeline-event">Inner corridors security sensor logs activity. Someone passes towards the study pantry.</div>
+                  </div>
+                  <div class="timeline-item">
+                    <div class="timeline-time">9:30 PM</div>
+                    <div class="timeline-event">Alistair places a whiskey glass and fresh decanter on Julian's sideboard inside the study, as per routine, and leaves.</div>
+                  </div>
+                  <div class="timeline-item">
+                    <div class="timeline-time">9:35 PM</div>
+                    <div class="timeline-event">The kitchen staff exit door registers an opening. No keycard was scanned, indicating someone slipped out manually.</div>
+                  </div>
+                  <div class="timeline-item">
+                    <div class="timeline-time">9:45 PM</div>
+                    <div class="timeline-event">Julian locks the heavy study door from the inside. Dr. Finch goes to her bedroom.</div>
+                  </div>
+                  <div class="timeline-item">
+                    <div class="timeline-time">10:00 PM</div>
+                    <div class="timeline-event">Est. Julian finishes his first glass of whiskey.</div>
+                  </div>
+                  <div class="timeline-item">
+                    <div class="timeline-time">10:15 PM</div>
+                    <div class="timeline-event">Noise heard in the garden rose bushes (later reported by the house groundskeeper).</div>
+                  </div>
+                  <div class="timeline-item">
+                    <div class="timeline-time">10:30 PM</div>
+                    <div class="timeline-event">Drawing room fireplace logs burn down. A cigar lies burnt out in the ashtray.</div>
+                  </div>
+                  <div class="timeline-item">
+                    <div class="timeline-time">10:45 PM</div>
+                    <div class="timeline-event">Dr. Finch goes to retrieve her bag from the cloakroom and notices the lock latch is loose and one vial of digitalis extract is missing.</div>
+                  </div>
+                  <div class="timeline-item">
+                    <div class="timeline-time">11:00 PM</div>
+                    <div class="timeline-event">Alistair knocks on Julian's door to clear the tray. No response. Alistair unlocks the door with his master key and discovers the body. Police are summoned.</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Mini Tab: Clues -->
+              <div class="dossier-tab-pane" id="mini-pane-clues">
+                <!-- Will be dynamically populated with clues found -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           TAB 2: INTERROGATION ROOM
+           ==================================================================== -->
+      <section class="tab-pane" id="pane-interrogation">
+        <div class="interrogate-container">
+          <!-- Left: Suspect Selection List -->
+          <div class="suspect-menu" id="interrogate-menu">
+            <!-- Will be populated dynamically -->
+          </div>
+
+          <!-- Right: Interactive Question Desk -->
+          <div class="interrogate-room">
+            <div class="interrogate-header">
+              <div class="interrogate-suspect-title" id="interrogate-name">Select a Suspect to Begin</div>
+              <div class="suspect-role-badge" id="interrogate-role">Dossier Required</div>
+            </div>
+            
+            <div class="interrogate-chat-area" id="interrogate-chat-box">
+              <div class="chat-bubble suspect">
+                <div class="chat-name">INSTRUCTIONS</div>
+                Please select a suspect from the list on the left to begin the interrogation process. Choose your questions carefully to extract critical contradictions.
+              </div>
+            </div>
+
+            <div class="interrogate-actions" id="interrogate-options-box" style="display:none;">
+              <div class="question-list" id="interrogate-questions-container">
+                <!-- Will be populated with buttons dynamically -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           TAB 3: EVIDENCE BOARD
+           ==================================================================== -->
+      <section class="tab-pane" id="pane-evidence-board">
+        <div class="board-container">
+          <!-- Left: Board space with Canvas connection lines -->
+          <div class="board-workspace" id="board-workspace-area">
+            <canvas class="board-canvas" id="string-canvas"></canvas>
+            <div class="board-grid" id="board-grid-nodes">
+              <!-- Will be populated with Node Cards dynamically -->
+            </div>
+          </div>
+
+          <!-- Right: Connection listing and clear buttons -->
+          <div class="board-sidebar">
+            <h3 class="board-sidebar-title">Active Connections</h3>
+            <div class="connections-list" id="active-connections-list">
+              <div style="font-size:0.75rem;color:var(--text-secondary);font-style:italic;">No active links. Click a suspect card, then click an evidence card to draw a thread.</div>
+            </div>
+            
+            <div class="board-instructions">
+              <h4 style="font-family:var(--font-heading);color:var(--accent-gold);margin-bottom:6px;font-size:0.75rem;">Instructions</h4>
+              Click a Suspect Card (gold top) and then click a Clue Card (red top) to link them with a thread of suspicion. Link files to build your case.
+            </div>
+
+            <button class="footer-btn" style="border-color:var(--accent-crimson);color:var(--accent-crimson);" onclick="clearAllConnections()">
+              Clear All Lines
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           TAB 4: ACCUSE KILLER
+           ==================================================================== -->
+      <section class="tab-pane" id="pane-accuse-killer">
+        <div class="accuse-container">
+          <h2 class="accuse-title">Final Indictment</h2>
+          <p class="accuse-desc">
+            Assemble the final case files. You must select the primary perpetrator of Julian Sterling's murder, along with the three critical pieces of corroborating evidence. A false accusation will alert the culprit.
+          </p>
+
+          <!-- Accusation Form -->
+          <div class="accuse-form-group">
+            <label class="accuse-label" for="select-killer">Accuse Suspect</label>
+            <select class="accuse-select" id="select-killer">
+              <option value="" disabled selected>Select the Killer...</option>
+              <!-- Populated dynamically -->
+            </select>
+          </div>
+
+          <div class="accuse-form-group">
+            <label class="accuse-label">Corroborating Evidence (Select exactly 3)</label>
+            <div class="evidence-checkbox-grid" id="evidence-checkboxes-container">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+
+          <button class="accuse-submit-btn" id="accuse-submit-id" onclick="submitAccusation()">File Charges & Arrest</button>
+          <div class="feedback-msg" id="indictment-feedback"></div>
+        </div>
+      </section>
+
+    </main>
+
+  </div>
+
+  <!-- VICTORY MODAL OVERLAY -->
+  <div class="modal-overlay" id="victory-modal">
+    <div class="victory-card">
+      <!-- Heart Vector SVG for that personalized girlfriend touch -->
+      <svg class="victory-icon" viewBox="0 0 24 24">
+        <path fill="currentColor" d="M12,21.35L10.55,20.03C5.4,15.36 2,12.27 2,8.5C2,5.41 4.42,3 7.5,3C9.24,3 10.91,3.81 12,5.08C13.09,3.81 14.76,3 16.5,3C19.58,3 22,5.41 22,8.5C22,12.27 18.6,15.36 13.45,20.03L12,21.35Z"/>
+      </svg>
+      
+      <h2 class="victory-title">Case Solved</h2>
+      <div class="victory-divider"></div>
+      
+      <div class="victory-explanation" id="victory-explanation-box">
+        <!-- Story explanation of why Marcus was the killer -->
+      </div>
+      
+      <!-- Special Love Note/Secret Message -->
+      <div class="victory-secret-wrapper">
+        <h3 class="victory-secret-header" id="secret-msg-header">For My Favorite Detective ❤️</h3>
+        <p class="victory-secret-body" id="secret-msg-body">
+          <!-- Custom message injected here -->
+        </p>
+      </div>
+
+      <button class="victory-close-btn" onclick="closeVictoryModal()">Close Dossier</button>
+    </div>
+  </div>
+
+  <!-- Audio asset (procedural synthesizer audio fallback or simple beep script can be added in JS to avoid asset load failure) -->
+  <audio id="ambient-audio" loop>
+    <!-- Use public domain soft ambient pad if possible, otherwise we generate synthesised web-audio nodes directly in app.js for 100% reliability with no hosting dependecy! -->
+  </audio>
+
+  <!-- Load storyData, then app logic -->
+  <script src="storyData.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
