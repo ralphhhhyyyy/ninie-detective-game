@@ -24,12 +24,13 @@
   padding: 0;
 }
 
-body {
+html, body {
   background-color: var(--bg-color);
   color: var(--text-primary);
   font-family: var(--font-body);
-  overflow-x: hidden;
+  overflow: hidden;
   height: 100vh;
+  height: 100dvh;
   display: flex;
   flex-direction: column;
 }
@@ -290,6 +291,10 @@ body {
 .tab-pane.active {
   display: flex;
   flex-direction: column;
+}
+
+#pane-interrogation, #pane-evidence-board {
+  overflow: hidden;
 }
 
 @keyframes fadeIn {
@@ -751,8 +756,6 @@ body {
   position: absolute;
   top: 0;
   left: 0;
-  width: 100%;
-  height: 100%;
   pointer-events: none;
   z-index: 1;
 }
@@ -1185,46 +1188,233 @@ body {
 
 /* Responsive Rules */
 @media (max-width: 1024px) {
-  .app-container {
-    flex-direction: column;
-  }
-  .sidebar {
-    width: 100%;
-    height: auto;
-    border-right: none;
-    border-bottom: 1px solid var(--panel-border);
-    padding: 15px 20px;
-    flex-direction: row;
-    align-items: center;
-  }
-  .logo-container {
-    margin-bottom: 0;
-    text-align: left;
-  }
-  .nav-menu {
-    flex-direction: row;
-    flex-grow: 0;
-    gap: 8px;
-  }
-  .nav-link {
-    padding: 8px 12px;
-    font-size: 0.75rem;
-    gap: 8px;
-  }
-  .sidebar-footer {
-    display: none;
-  }
   .case-container {
     grid-template-columns: 1fr;
+    gap: 20px;
   }
   .interrogate-container {
     grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+    gap: 15px;
+    height: 100%;
+  }
+  .suspect-menu {
+    flex-direction: row;
+    overflow-x: auto;
+    padding: 10px;
+    gap: 10px;
+    border-bottom: 1px solid var(--panel-border);
+    -webkit-overflow-scrolling: touch;
+  }
+  .suspect-menu-item {
+    flex-shrink: 0;
+    padding: 10px 15px;
+    gap: 10px;
+  }
+  .suspect-menu-item .suspect-silhouette {
+    width: 28px;
+    height: 28px;
+  }
+  .suspect-menu-item .suspect-silhouette svg {
+    width: 16px;
+    height: 16px;
+  }
+  .suspect-menu-item .menu-item-info {
+    text-align: left;
+  }
+  .suspect-menu-item .menu-item-role {
+    font-size: 0.55rem;
+  }
+  .interrogate-room {
+    height: auto;
+    flex: 1;
   }
   .board-container {
     grid-template-columns: 1fr;
+    grid-template-rows: 1.8fr 1fr;
+    gap: 15px;
+    height: 100%;
+  }
+  .board-workspace {
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
   }
   .board-grid {
+    position: relative;
+    height: auto;
     grid-template-columns: repeat(2, 1fr);
-    grid-template-rows: repeat(4, 1fr);
+    grid-template-rows: auto;
+    gap: 12px;
+    padding: 15px;
+  }
+  .board-node {
+    padding: 12px;
+  }
+  .node-title {
+    font-size: 0.75rem;
+  }
+  .node-desc {
+    font-size: 0.65rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .app-container {
+    flex-direction: column-reverse;
+    height: 100vh;
+    height: 100dvh;
+  }
+  
+  /* Modern Mobile Bottom Navigation Bar */
+  .sidebar {
+    position: static;
+    width: 100%;
+    height: 70px;
+    background: rgba(10, 12, 18, 0.95);
+    border-top: 1px solid var(--panel-border);
+    border-right: none;
+    border-bottom: none;
+    flex-direction: row;
+    justify-content: space-around;
+    align-items: center;
+    padding: 5px 10px;
+    z-index: 100;
+    box-shadow: 0 -5px 25px rgba(0, 0, 0, 0.8);
+    backdrop-filter: blur(15px);
+  }
+  
+  .logo-container {
+    display: none; /* Hidden on mobile, top bar shows titles */
+  }
+  
+  .nav-menu {
+    flex-direction: row;
+    width: 100%;
+    justify-content: space-around;
+    gap: 0;
+  }
+  
+  .nav-link {
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 8px 5px;
+    font-size: 0.6rem;
+    border: none;
+    background: transparent;
+    text-shadow: none;
+  }
+  
+  .nav-link.active {
+    border-color: transparent;
+    box-shadow: none;
+    background: transparent;
+  }
+  
+  .nav-link svg {
+    width: 20px;
+    height: 20px;
+  }
+  
+  .sidebar-footer {
+    display: none; /* Hide audio mute on bottom bar, top bar handles title/layout */
+  }
+  
+  /* Top Utility Bar adjustments */
+  .top-bar {
+    padding: 0 15px;
+    height: 60px;
+  }
+  
+  .bar-title {
+    font-size: 0.95rem;
+  }
+  
+  .bar-subtitle {
+    font-size: 0.7rem;
+  }
+  
+  .tab-pane {
+    padding: 15px;
+    gap: 15px;
+  }
+  
+  /* Case Files styling updates */
+  .case-card, .dossier-card {
+    padding: 20px;
+  }
+  
+  .meta-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  
+  .interrogate-header {
+    padding: 12px 20px;
+  }
+  
+  .interrogate-chat-area {
+    padding: 15px;
+    gap: 12px;
+  }
+  
+  .chat-bubble {
+    max-width: 90%;
+    padding: 10px 14px;
+    font-size: 0.85rem;
+  }
+  
+  .interrogate-actions {
+    padding: 15px 20px;
+  }
+  
+  .question-btn {
+    padding: 10px 15px;
+    font-size: 0.8rem;
+  }
+  
+  /* Accusation Form adjustments */
+  .accuse-container {
+    padding: 25px 20px;
+    gap: 15px;
+  }
+  
+  .accuse-title {
+    font-size: 1.3rem;
+  }
+  
+  .accuse-select {
+    padding: 10px 15px;
+    font-size: 0.85rem;
+  }
+  
+  .evidence-checkbox-grid {
+    max-height: 160px;
+    padding: 8px;
+  }
+  
+  .evidence-checkbox-label {
+    font-size: 0.75rem;
+    padding: 6px;
+  }
+  
+  /* Victory Modal Box responsive scroll styling */
+  .victory-card {
+    padding: 30px 20px;
+    max-height: 90vh;
+    overflow-y: auto;
+    gap: 20px;
+  }
+  
+  .victory-title {
+    font-size: 1.4rem;
+  }
+  
+  .victory-secret-wrapper {
+    padding: 20px 15px;
+  }
+  
+  .victory-secret-body {
+    font-size: 0.85rem;
   }
 }

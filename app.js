@@ -749,8 +749,10 @@ function resizeCanvas() {
   const workspace = document.getElementById('board-workspace-area');
   if (!canvas || !workspace) return;
   
-  canvas.width = workspace.clientWidth;
-  canvas.height = workspace.clientHeight;
+  canvas.width = workspace.scrollWidth;
+  canvas.height = workspace.scrollHeight;
+  canvas.style.width = workspace.scrollWidth + 'px';
+  canvas.style.height = workspace.scrollHeight + 'px';
 }
 
 function animateCanvas() {
@@ -762,10 +764,20 @@ function drawCanvasLines() {
   const canvas = document.getElementById('string-canvas');
   if (!canvas || state.currentTab !== 'evidence-board') return;
   
+  const workspace = document.getElementById('board-workspace-area');
+  if (!workspace) return;
+  
+  // Auto-resize canvas backing pixels and style dimensions to prevent coordinate scaling bugs
+  if (canvas.width !== workspace.scrollWidth || canvas.height !== workspace.scrollHeight) {
+    canvas.width = workspace.scrollWidth;
+    canvas.height = workspace.scrollHeight;
+    canvas.style.width = workspace.scrollWidth + 'px';
+    canvas.style.height = workspace.scrollHeight + 'px';
+  }
+  
   const ctx = canvas.getContext('2d');
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   
-  const workspace = document.getElementById('board-workspace-area');
   const workspaceRect = workspace.getBoundingClientRect();
   
   const time = Date.now() * 0.003; // pulsing time variable
@@ -779,12 +791,12 @@ function drawCanvasLines() {
     const rect1 = el1.getBoundingClientRect();
     const rect2 = el2.getBoundingClientRect();
     
-    // Middle point coordinates relative to canvas
-    const x1 = (rect1.left + rect1.width / 2) - workspaceRect.left;
-    const y1 = (rect1.top + rect1.height / 2) - workspaceRect.top;
+    // Middle point coordinates relative to canvas (taking scroll position into account)
+    const x1 = (rect1.left + rect1.width / 2) - workspaceRect.left + workspace.scrollLeft;
+    const y1 = (rect1.top + rect1.height / 2) - workspaceRect.top + workspace.scrollTop;
     
-    const x2 = (rect2.left + rect2.width / 2) - workspaceRect.left;
-    const y2 = (rect2.top + rect2.height / 2) - workspaceRect.top;
+    const x2 = (rect2.left + rect2.width / 2) - workspaceRect.left + workspace.scrollLeft;
+    const y2 = (rect2.top + rect2.height / 2) - workspaceRect.top + workspace.scrollTop;
     
     // Draw string shadow
     ctx.shadowColor = '#e63946';
